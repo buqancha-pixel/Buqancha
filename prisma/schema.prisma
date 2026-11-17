@@ -397,3 +397,12 @@ model PromoterPostImage {
 
   @@index([postId])
 }
+
+// Admin paroliga noto'g'ri urinishlar (taxmin qilishni cheklash). IP o'zi emas — faqat imzolangan xeshi saqlanadi.
+model LoginFail {
+  id  String   @id @default(cuid())
+  key String
+  at  DateTime @default(now())
+
+  @@index([key, at])
+}

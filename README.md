@@ -137,7 +137,7 @@ Testlar: `npm test` (unit) va `npm run test:db` (alohida `buqancha_test` bazasid
 
 ## Admin panel (`/admin`)
 
-Vercel'da `ADMIN_PASSWORD` o'rnatilgach, `/admin` da parol bilan kiriladi (sessiya 30 kun, parol o'zgarsa bekor bo'ladi).
+Vercel'da `ADMIN_PASSWORD` o'rnatilgach, `/admin` da parol bilan kiriladi (sessiya 30 kun, parol o'zgarsa bekor bo'ladi). Bir manzildan 15 daqiqada 5 ta noto'g'ri parol — 15 daqiqa blok (`LoginFail`, IP o'rniga imzolangan xesh).
 
 - **Kitoblar:** qidirish, yangi kitob (lotin yoki kirill nomi — kirill avtomatik lotinga o'giriladi), tahrirlash, o'chirish;
   nashrlar (ISBN, nashriyot, yil, muqova, rasm havolasi va manbasi); muallif ma'lumotlari.

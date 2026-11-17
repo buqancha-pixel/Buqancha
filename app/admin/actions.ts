@@ -1,6 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
+import { createHash } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { CATALOG_TAG } from "@/lib/cache";
 import type { SellerType } from "@prisma/client";
@@ -60,11 +62,32 @@ const editionInput = (d: FormData): EditionInput => ({
 
 // ---------- kirish ----------
 
+const LOGIN_WINDOW_MS = 15 * 60_000;
+const LOGIN_MAX_FAILS = 5;
+
+/** Kirayotgan manzilning imzolangan xeshi (IP'ning o'zi saqlanmaydi). */
+async function loginKey(): Promise<string> {
+  const h = await headers();
+  const ip = (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "noma'lum").trim();
+  return createHash("sha256").update(`${process.env.ADMIN_PASSWORD ?? ""}|login|${ip}`).digest("hex").slice(0, 32);
+}
+
 export async function login(data: FormData) {
   if (!adminEnabled()) redirect("/admin/kirish");
   // parol tanlashni sekinlashtirish uchun kichik pauza
   await new Promise((r) => setTimeout(r, 600));
-  if (!(await checkPassword(s(data, "password")))) redirect(withMsg("/admin/kirish", "xato", "Parol noto'g'ri."));
+  const key = await loginKey();
+  const since = new Date(Date.now() - LOGIN_WINDOW_MS);
+  // bir manzildan 15 daqiqada 5 ta noto'g'ri urinish — 15 daqiqa kutish
+  if ((await prisma.loginFail.count({ where: { key, at: { gte: since } } })) >= LOGIN_MAX_FAILS)
+    redirect(withMsg("/admin/kirish", "xato", "Juda ko'p noto'g'ri urinish. 15 daqiqadan keyin qayta urining."));
+  if (!(await checkPassword(s(data, "password")))) {
+    await prisma.loginFail.create({ data: { key } });
+    // eski yozuvlar tozalanadi
+    await prisma.loginFail.deleteMany({ where: { at: { lt: new Date(Date.now() - 864e5) } } });
+    redirect(withMsg("/admin/kirish", "xato", "Parol noto'g'ri."));
+  }
+  await prisma.loginFail.deleteMany({ where: { key } });
   await startSession();
   redirect("/admin");
 }
