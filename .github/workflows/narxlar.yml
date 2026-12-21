@@ -59,3 +59,11 @@ jobs:
           npm run import-catalog -- kitob-olami-uzun &
           npm run import-catalog -- bookhunter &
           wait
+      # sayt keshini tozalash: kesh 24 soat saqlanadi, yangi narxlar darhol ko'rinishi uchun
+      # Kerakli sozlama: Secret CRON_SECRET — Vercel'dagi CRON_SECRET bilan bir xil qiymat
+      - name: Sayt keshini yangilash
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then echo "::notice::CRON_SECRET secret o'rnatilmagan — kesh 24 soat ichida o'zi yangilanadi"; exit 0; fi
+          curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" "$NEXT_PUBLIC_SITE_URL/api/cron/kesh"

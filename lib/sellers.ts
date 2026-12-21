@@ -16,7 +16,6 @@ export const getSellerBySlug = cached(
       include: { runs: { orderBy: { startedAt: "desc" }, take: 1, select: { startedAt: true } } },
     }),
   "seller-by-slug",
-  3600,
 );
 
 /**
@@ -61,4 +60,4 @@ async function getSellerBooksRaw(sellerId: string, q: string, sort: SellerSort, 
   return { items, total: n, pages: Math.max(1, Math.ceil(n / SELLER_PAGE_SIZE)) };
 }
 
-export const getSellerBooks = cached(getSellerBooksRaw, "seller-books", 3600);
+export const getSellerBooks = cached(getSellerBooksRaw, "seller-books");

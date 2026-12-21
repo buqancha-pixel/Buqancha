@@ -238,14 +238,15 @@ async function getSellersRaw() {
   });
 }
 
-export const getMostComparedBooks = cached(getMostComparedBooksRaw, "getMostComparedBooks", 3600);
+export const getMostComparedBooks = cached(getMostComparedBooksRaw, "getMostComparedBooks");
 
-export const getBannerBooks = cached(getBannerBooksRaw, "getBannerBooks", 3600);
+export const getBannerBooks = cached(getBannerBooksRaw, "getBannerBooks");
 
-export const catalogCounts = cached(catalogCountsRaw, "catalogCounts", 3600);
+export const catalogCounts = cached(catalogCountsRaw, "catalogCounts");
 
-export const getPopularBooks = cached(getPopularBooksRaw, "getPopularBooks", 3600);
+export const getPopularBooks = cached(getPopularBooksRaw, "getPopularBooks");
 
-export const searchBooks = cached(searchBooksRaw, "searchBooks", 600);
+// qidiruv keshlanmaydi: har bir so'z alohida kesh yozuvi bo'lib, deyarli qayta o'qilmasdi (faqat yozish limitini yerdi)
+export const searchBooks = searchBooksRaw;
 
-export const getSellers = cached(getSellersRaw, "getSellers", 3600);
+export const getSellers = cached(getSellersRaw, "getSellers");

@@ -1,9 +1,11 @@
+import { cache } from "react";
 import { unstable_cache } from "next/cache";
 
 /**
  * Ma'lumotlar keshi: sahifa so'rovlari bazaga har safar bormaydi (Neon bepul tarifida hisoblash vaqti cheklangan).
- * Narxlar kechasi yangilanadi, shuning uchun 1 soat yetarli; admin/hamkor o'zgarishi esa `revalidateTag` bilan
- * darhol tozalanadi. Next keshi JSON saqlaydi — sanalar (Date) belgilab saqlanib, qaytarishda tiklanadi.
+ * Narxlar kechasi bir marta yangilanadi, shuning uchun kesh 24 soat saqlanadi; kechki yig'ishdan keyin
+ * `/api/cron/kesh` keshni tozalaydi, admin/hamkor o'zgarishi esa `revalidateTag` bilan darhol tozalanadi.
+ * Vercel bepul tarifida kesh o'qish (oyiga 1 mln) va yozish (200 ming) cheklangan — har yozish va o'qish hisoblanadi. Next keshi JSON saqlaydi — sanalar (Date) belgilab saqlanib, qaytarishda tiklanadi.
  */
 export const CATALOG_TAG = "catalog";
 const DATE = "__date";
@@ -24,7 +26,10 @@ function decode<T>(text: string): T {
 // kesh deploy'lar orasida saqlanadi — kod (so'rov) o'zgarsa eski natija qolmasligi uchun kalitda versiya
 const VERSION = (process.env.VERCEL_GIT_COMMIT_SHA ?? process.env.CACHE_VERSION ?? "local").slice(0, 12);
 
-export function cached<A extends unknown[], R>(fn: (...args: A) => Promise<R>, key: string, revalidate = 3600) {
+export const DAY = 86400;
+
+export function cached<A extends unknown[], R>(fn: (...args: A) => Promise<R>, key: string, revalidate = DAY) {
   const inner = unstable_cache(async (...args: A) => encode(await fn(...args)), [key, VERSION], { revalidate, tags: [CATALOG_TAG] });
-  return async (...args: A): Promise<R> => decode<R>(await inner(...args));
+  // bitta so'rov ichida (masalan, Header va sahifa) bir xil chaqiruv keshdan faqat bir marta o'qiladi
+  return cache(async (...args: A): Promise<R> => decode<R>(await inner(...args)));
 }
