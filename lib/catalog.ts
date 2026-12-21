@@ -97,4 +97,4 @@ export function menuTree(counts: Record<string, number>): MenuLanguage[] {
   ];
 }
 
-export const getCatalogPage = cached(getCatalogPageRaw, "getCatalogPage", 3600);
+export const getCatalogPage = cached(getCatalogPageRaw, "getCatalogPage");
